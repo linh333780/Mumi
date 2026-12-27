@@ -22,56 +22,36 @@
       flex: 1; min-width: 0; padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2);
       background: rgba(255,255,255,0.1); color: #fff; font-size: 14px; outline: none;
     }
-    input[type="text"]::placeholder { color: #cbd5e1; opacity: 0.75; }
-    button, a.pill {
+    button {
       padding: 8px 14px; border-radius: 999px; border: none; background: #38bdf8;
-      color: #0b0f19; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; text-decoration: none;
+      color: #0b0f19; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap;
     }
-    button:active { transform: scale(0.97); }
     .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; }
     .btn-mp3 { background: #10b981; color: #052e16; }
     .btn-yt { background: #ef4444; color: #fff; }
     .btn-del { background: rgba(239,68,68,0.2); color: #fca5a5; padding: 5px 10px; font-size: 12px; }
     main { max-width: 900px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
     .card {
-      background: rgba(17, 25, 40, 0.84); backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 16px;
+      background: rgba(17, 25, 40, 0.84); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px; padding: 16px;
     }
     .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
     .form-grid { display: grid; gap: 8px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
-    .badge-mp3 { background: rgba(16,185,129,0.22); color: #6ee7b7; }
-    .badge-yt { background: rgba(239,68,68,0.25); color: #fca5a5; }
-    .badge-30s { background: rgba(56,189,248,0.2); color: #7dd3fc; }
     .list { display: grid; gap: 10px; margin-top: 10px; }
     .track {
       display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 14px;
       background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); cursor: pointer;
     }
     .track.active { background: rgba(16, 185, 129, 0.22); border-color: #10b981; }
-    .track.yt-item.active { background: rgba(239, 68, 68, 0.22); border-color: #ef4444; }
-    .track.itunes-item.active { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; }
-    .track img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: #1e293b; }
     .track-info { min-width: 0; flex: 1; }
     .track-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .track-artist { font-size: 12px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-    .yt-player-wrap {
-      margin-top: 12px; border-radius: 14px; overflow: hidden; background: #000;
-      aspect-ratio: 16 / 9; display: none; border: 1px solid rgba(255,255,255,0.15);
-    }
+    .track-artist { font-size: 12px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .yt-player-wrap { margin-top: 12px; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 16/9; display: none; }
     .yt-player-wrap.show { display: block; }
     .yt-player-wrap iframe { width: 100%; height: 100%; border: 0; }
-    .cmd-box {
-      margin-top: 10px; padding: 10px 12px; border-radius: 12px;
-      background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(255,255,255,0.12);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #e2e8f0;
-      word-break: break-all; display: none;
-    }
-    .cmd-box.show { display: block; }
-    .msg { font-size: 12px; color: #fbbf24; margin-top: 6px; line-height: 1.45; }
+    .msg { font-size: 12px; color: #fbbf24; margin-top: 6px; word-break: break-word; }
     .empty-note { font-size: 13px; color: #94a3b8; text-align: center; padding: 12px 0; }
-    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     footer {
       position: fixed; bottom: 0; left: 0; right: 0; padding: 10px 16px;
       background: rgba(15, 23, 42, 0.96); border-top: 1px solid rgba(255,255,255,0.15);
@@ -79,18 +59,6 @@
     }
     .player-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     audio { width: 100%; height: 34px; }
-    audio.hidden-audio { display: none; }
-    .modal {
-      display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.75);
-      align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal.open { display: flex; }
-    .modal-box {
-      background: #111827; border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 20px; padding: 20px; width: 100%; max-width: 380px;
-    }
-    .bg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
-    .bg-btn { height: 50px; border-radius: 10px; color: #fff; border: 1px solid rgba(255,255,255,0.3); }
   </style>
 </head>
 <body>
@@ -101,87 +69,51 @@
         <input id="search-input" type="text" placeholder="Tìm nhanh (30s)..." />
         <button type="submit">Tìm</button>
       </form>
-      <button type="button" class="btn-ghost" id="btn-bg">Nền</button>
+      <button type="button" class="btn-ghost" id="btn-reset">Reset</button>
     </header>
 
     <main>
-      <!-- 1. THÊM LINK NHẠC MP3 TRỰC TIẾP -->
+      <div id="err-banner" class="card" style="display:none; border-color:#f87171; color:#fecaca; font-size:12px;"></div>
+
       <div class="card">
-        <div class="section-head">
-          <strong>♫ Thêm link nhạc MP3</strong>
-          <span class="badge badge-mp3">Full • Nền tốt</span>
-        </div>
+        <div class="section-head"><strong>♫ Thêm link nhạc MP3</strong></div>
         <form id="mp3-form" class="form-grid">
-          <input id="mp3-url" type="text" placeholder="Dán link trực tiếp (.mp3 / .m4a hoặc ./music/bai.mp3)" required />
+          <input id="mp3-url" type="text" placeholder="Link .mp3 / .m4a (vd: ./music/bai.mp3)" required />
           <div class="row">
             <input id="mp3-title" type="text" placeholder="Tên bài hát" />
-            <input id="mp3-artist" type="text" placeholder="Ca sĩ (tùy chọn)" />
             <button type="submit" class="btn-mp3">Thêm &amp; Phát</button>
           </div>
         </form>
         <div id="mp3-msg" class="msg"></div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
-          <span style="font-size:13px; color:#cbd5e1; font-weight:600;">Danh sách MP3</span>
+        <div class="section-head" style="margin-top:12px; margin-bottom:4px;">
+          <span style="font-size:13px;">Danh sách MP3</span>
           <span id="mp3-count" style="font-size:12px; color:#94a3b8;">0 bài</span>
         </div>
         <div id="mp3-list" class="list"></div>
       </div>
 
-      <!-- 2. CHUYỂN ĐỔI YOUTUBE SANG MP3 (TIỆN ÍCH LỆNH & MỞ NGOÀI) -->
       <div class="card">
-        <div class="section-head">
-          <strong>⚙ Chuyển đổi YouTube sang MP3</strong>
-          <span class="badge badge-yt">Tiện ích</span>
-        </div>
-        <form id="convert-form" class="form-grid">
-          <div class="row">
-            <input id="convert-url" type="text" placeholder="Dán link YouTube cần tách MP3..." required />
-            <button type="submit" class="btn-ghost">Tạo lệnh MP3</button>
-            <button type="button" class="btn-ghost" id="copy-cmd-btn">Copy</button>
-          </div>
-        </form>
-        <div id="cmd-box" class="cmd-box"></div>
-        <div class="msg">
-          Trình duyệt tĩnh trên GitHub Pages không thể xuất file MP3 trực tiếp từ YouTube. Dùng lệnh <code>yt-dlp</code> ở trên trên máy tính để tách file, sau đó upload lên thư mục <code>music/</code> và dán link vào mục MP3 ở trên.
-        </div>
-      </div>
-
-      <!-- 3. NGHE FULL BÀI TỪ YOUTUBE (NHÚNG) -->
-      <div class="card">
-        <div class="section-head">
-          <strong>▶ Nghe full bài từ YouTube</strong>
-          <span class="badge badge-yt">Embed</span>
-        </div>
+        <div class="section-head"><strong>▶ Nghe full bài từ YouTube</strong></div>
         <form id="yt-form" class="form-grid">
-          <input id="yt-url" type="text" placeholder="Dán link YouTube (youtu.be/... hoặc youtube.com/watch?v=...)" required />
+          <input id="yt-url" type="text" placeholder="Link YouTube (youtu.be/... hoặc watch?v=...)" required />
           <div class="row">
-            <input id="yt-title" type="text" placeholder="Tên bài hát (tùy chọn)" />
+            <input id="yt-title" type="text" placeholder="Tên bài hát" />
             <button type="submit" class="btn-yt">Thêm &amp; Phát</button>
           </div>
         </form>
         <div id="yt-msg" class="msg"></div>
         <div id="yt-player-wrap" class="yt-player-wrap">
-          <iframe id="yt-iframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          <iframe id="yt-iframe" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
-          <span style="font-size:13px; color:#cbd5e1; font-weight:600;">Danh sách YouTube</span>
+        <div class="section-head" style="margin-top:12px; margin-bottom:4px;">
+          <span style="font-size:13px;">Danh sách YouTube</span>
           <span id="yt-count" style="font-size:12px; color:#94a3b8;">0 bài</span>
         </div>
         <div id="yt-list" class="list"></div>
       </div>
 
-      <!-- 4. TÌM NHANH 30S -->
       <div class="card">
-        <div class="section-head">
-          <strong id="list-title">Khám phá nhạc nhanh</strong>
-          <span class="badge badge-30s">Preview 30s</span>
-        </div>
-        <div class="tags">
-          <button type="button" class="btn-ghost tag" data-q="Sơn Tùng M-TP">Sơn Tùng</button>
-          <button type="button" class="btn-ghost tag" data-q="HIEUTHUHAI">HIEUTHUHAI</button>
-          <button type="button" class="btn-ghost tag" data-q="Đen Vâu">Đen Vâu</button>
-          <button type="button" class="btn-ghost tag" data-q="Vũ.">Vũ.</button>
-        </div>
+        <div class="section-head"><strong id="list-title">Khám phá nhạc nhanh (30s)</strong></div>
         <div id="debug" class="msg"></div>
         <div id="track-list" class="list"></div>
       </div>
@@ -189,9 +121,7 @@
 
     <footer>
       <div class="player-row">
-        <div style="min-width:0; flex:1;">
-          <div id="bar-title" style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Sẵn sàng phát nhạc</div>
-        </div>
+        <div id="bar-title" style="font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Sẵn sàng phát nhạc</div>
         <button type="button" class="btn-ghost" id="btn-prev">⏮</button>
         <button type="button" class="btn-ghost" id="btn-next">⏭</button>
       </div>
@@ -199,218 +129,172 @@
     </footer>
   </div>
 
-  <div class="modal" id="bg-modal">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>Đổi ảnh nền</strong>
-        <button type="button" class="btn-ghost" id="close-bg">Đóng</button>
-      </div>
-      <div class="bg-grid">
-        <button type="button" class="bg-btn" style="background:linear-gradient(135deg,#0f172a,#1e3a8a,#6d28d9);" data-bg="linear-gradient(135deg,#0f172a,#1e3a8a,#6d28d9)">Aurora</button>
-        <button type="button" class="bg-btn" style="background:linear-gradient(135deg,#090d16,#0f4c5c,#1b263b);" data-bg="linear-gradient(135deg,#090d16,#0f4c5c,#1b263b)">Midnight</button>
-      </div>
-      <input type="text" id="bg-url" placeholder="Dán link ảnh URL..." style="width:100%; margin-bottom:8px;" />
-      <button type="button" id="apply-bg" style="width:100%; margin-bottom:10px;">Áp dụng link ảnh</button>
-      <input type="file" id="bg-file" accept="image/*" style="width:100%; font-size:12px;" />
-    </div>
-  </div>
-
   <script>
+    const errBanner = document.getElementById("err-banner");
+    function showErr(msg) {
+      errBanner.style.display = "block";
+      errBanner.textContent = "Lỗi JS: " + msg;
+    }
+    window.addEventListener("error", (e) => showErr(e.message || "Lỗi không xác định"));
+
     const audio = document.getElementById("audio");
-    const barTitleEl = document.getElementById("bar-title");
+    let mp3Tracks = [], ytTracks = [], itunesTracks = [];
+    let active = null, idx = -1;
 
-    let mp3Tracks = [];
-    let currentMp3Idx = -1;
-    let ytTracks = [];
-    let currentYtIdx = -1;
-    let itunesTracks = [];
-    let currentItunesIdx = -1;
-    let activeSource = null; // "mp3" | "yt" | "itunes"
-
-    function updateMediaSession(title, artist) {
-      if (!("mediaSession" in navigator)) return;
+    function safeLoad(key) {
       try {
-        navigator.mediaSession.metadata = new MediaMetadata({ title, artist });
-        navigator.mediaSession.setActionHandler("previoustrack", () => document.getElementById("btn-prev").click());
-        navigator.mediaSession.setActionHandler("nexttrack", () => document.getElementById("btn-next").click());
-      } catch {}
+        const v = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(v) ? v : [];
+      } catch {
+        return [];
+      }
+    }
+    function safeSave(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
     }
 
-    function stopYt() {
-      document.getElementById("yt-iframe").src = "";
-      document.getElementById("yt-player-wrap").classList.remove("show");
-      currentYtIdx = -1;
-      renderYtList();
-    }
-
-    // ===== 1. MP3 =====
-    function loadMp3() {
-      try { mp3Tracks = JSON.parse(localStorage.getItem("soundwave_mp3") || "[]"); } catch { mp3Tracks = []; }
-    }
-    function saveMp3() {
-      try { localStorage.setItem("soundwave_mp3", JSON.stringify(mp3Tracks)); } catch {}
-    }
-    function renderMp3List() {
+    function renderMp3() {
       const el = document.getElementById("mp3-list");
       document.getElementById("mp3-count").textContent = mp3Tracks.length + " bài";
-      if (!mp3Tracks.length) {
-        el.innerHTML = '<div class="empty-note">Chưa có link MP3 nào.</div>';
-        return;
-      }
-      el.innerHTML = "";
+      el.innerHTML = mp3Tracks.length ? "" : '<div class="empty-note">Chưa có bài MP3.</div>';
       mp3Tracks.forEach((t, i) => {
-        const div = document.createElement("div");
-        div.className = "track" + (activeSource === "mp3" && i === currentMp3Idx ? " active" : "");
-        div.innerHTML = `
-          <div class="track-info">
-            <div class="track-title">${t.title}</div>
-            <div class="track-artist">${t.artist || "MP3"} • ${t.url}</div>
-          </div>
-          <button type="button" class="btn-del" data-del="${i}">Xóa</button>
-        `;
-        div.onclick = (e) => { if (!e.target.closest("[data-del]")) playMp3(i); };
-        div.querySelector("[data-del]").onclick = (e) => {
+        const d = document.createElement("div");
+        d.className = "track" + (active === "mp3" && idx === i ? " active" : "");
+        d.innerHTML = `<div class="track-info"><div class="track-title">${t.title}</div><div class="track-artist">${t.url}</div></div><button type="button" class="btn-del">Xóa</button>`;
+        d.onclick = () => playMp3(i);
+        d.querySelector(".btn-del").onclick = (e) => {
           e.stopPropagation();
           mp3Tracks.splice(i, 1);
-          if (activeSource === "mp3" && currentMp3Idx === i) { audio.pause(); activeSource = null; }
-          saveMp3(); renderMp3List();
+          safeSave("sw_mp3", mp3Tracks);
+          renderMp3();
         };
-        el.appendChild(div);
+        el.appendChild(d);
       });
     }
-    function playMp3(i) {
-      if (i < 0 || i >= mp3Tracks.length) return;
-      stopYt();
-      activeSource = "mp3";
-      currentMp3Idx = i;
-      currentItunesIdx = -1;
-      const t = mp3Tracks[i];
-      audio.classList.remove("hidden-audio");
-      audio.src = t.url;
-      audio.play().catch(() => { document.getElementById("mp3-msg").textContent = "Không phát được link MP3 (kiểm tra CORS/HTTPS hoặc bấm Play)."; });
-      barTitleEl.textContent = "MP3: " + t.title + (t.artist ? " — " + t.artist : "");
-      updateMediaSession(t.title, t.artist || "MP3");
-      renderMp3List(); renderItunes();
-    }
-    document.getElementById("mp3-form").onsubmit = (e) => {
-      e.preventDefault();
-      const url = document.getElementById("mp3-url").value.trim();
-      const title = document.getElementById("mp3-title").value.trim() || "Bài MP3";
-      const artist = document.getElementById("mp3-artist").value.trim();
-      if (!url) return;
-      document.getElementById("mp3-msg").textContent = "";
-      mp3Tracks.unshift({ url, title, artist });
-      saveMp3();
-      playMp3(0);
-      e.target.reset();
-    };
 
-    // ===== 2. TIỆN ÍCH LỆNH YOUTUBE -> MP3 =====
-    let lastCmd = "";
-    document.getElementById("convert-form").onsubmit = (e) => {
-      e.preventDefault();
-      const raw = document.getElementById("convert-url").value.trim();
-      const safe = raw.replace(/"/g, '\\"');
-      lastCmd = `yt-dlp -x --audio-format mp3 --audio-quality 0 -o "music/%(title)s.%(ext)s" "${safe}"`;
-      const box = document.getElementById("cmd-box");
-      box.textContent = lastCmd;
-      box.classList.add("show");
-    };
-    document.getElementById("copy-cmd-btn").onclick = () => {
-      if (!lastCmd) return;
-      navigator.clipboard?.writeText(lastCmd).catch(() => {});
-    };
-
-    // ===== 3. YOUTUBE NHÚNG =====
-    function extractYtId(url) {
-      const m = (url || "").trim().match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      return m ? m[1] : (/^[a-zA-Z0-9_-]{11}$/.test(url.trim()) ? url.trim() : null);
-    }
-    function loadYt() {
-      try { ytTracks = JSON.parse(localStorage.getItem("soundwave_yt_tracks") || "[]"); } catch { ytTracks = []; }
-    }
-    function saveYt() {
-      try { localStorage.setItem("soundwave_yt_tracks", JSON.stringify(ytTracks)); } catch {}
-    }
-    function renderYtList() {
+    function renderYt() {
       const el = document.getElementById("yt-list");
       document.getElementById("yt-count").textContent = ytTracks.length + " bài";
-      if (!ytTracks.length) {
-        el.innerHTML = '<div class="empty-note">Chưa có link YouTube nào.</div>';
-        return;
-      }
-      el.innerHTML = "";
+      el.innerHTML = ytTracks.length ? "" : '<div class="empty-note">Chưa có bài YouTube.</div>';
       ytTracks.forEach((t, i) => {
-        const div = document.createElement("div");
-        div.className = "track yt-item" + (activeSource === "yt" && i === currentYtIdx ? " active" : "");
-        div.innerHTML = `
-          <img src="https://img.youtube.com/vi/${t.id}/hqdefault.jpg" alt="">
-          <div class="track-info">
-            <div class="track-title">${t.title}</div>
-            <div class="track-artist">YouTube • Full bài</div>
-          </div>
-          <button type="button" class="btn-del" data-del="${i}">Xóa</button>
-        `;
-        div.onclick = (e) => { if (!e.target.closest("[data-del]")) playYt(i); };
-        div.querySelector("[data-del]").onclick = (e) => {
+        const d = document.createElement("div");
+        d.className = "track" + (active === "yt" && idx === i ? " active" : "");
+        d.innerHTML = `<div class="track-info"><div class="track-title">${t.title}</div><div class="track-artist">YouTube • ${t.id}</div></div><button type="button" class="btn-del">Xóa</button>`;
+        d.onclick = () => playYt(i);
+        d.querySelector(".btn-del").onclick = (e) => {
           e.stopPropagation();
           ytTracks.splice(i, 1);
-          if (activeSource === "yt" && currentYtIdx === i) { stopYt(); activeSource = null; }
-          saveYt(); renderYtList();
+          safeSave("sw_yt", ytTracks);
+          renderYt();
         };
-        el.appendChild(div);
+        el.appendChild(d);
       });
     }
-    function playYt(i) {
-      if (i < 0 || i >= ytTracks.length) return;
-      audio.pause(); audio.removeAttribute("src"); audio.load(); audio.classList.add("hidden-audio");
-      activeSource = "yt"; currentYtIdx = i; currentMp3Idx = -1; currentItunesIdx = -1;
-      const t = ytTracks[i];
-      document.getElementById("yt-player-wrap").classList.add("show");
-      document.getElementById("yt-iframe").src = `https://www.youtube.com/embed/${t.id}?autoplay=1&rel=0&playsinline=1`;
-      barTitleEl.textContent = "YouTube: " + t.title;
-      updateMediaSession(t.title, "YouTube");
-      renderYtList(); renderMp3List(); renderItunes();
-    }
-    document.getElementById("yt-form").onsubmit = (e) => {
-      e.preventDefault();
-      const id = extractYtId(document.getElementById("yt-url").value);
-      const title = document.getElementById("yt-title").value.trim() || ("Video " + id);
-      if (!id) { document.getElementById("yt-msg").textContent = "Link YouTube không hợp lệ."; return; }
-      document.getElementById("yt-msg").textContent = "";
-      ytTracks.unshift({ id, title });
-      saveYt(); playYt(0); e.target.reset();
-    };
 
-    // ===== 4. ITUNES 30S =====
     function renderItunes() {
       const el = document.getElementById("track-list");
       el.innerHTML = "";
       itunesTracks.forEach((t, i) => {
-        const div = document.createElement("div");
-        div.className = "track itunes-item" + (activeSource === "itunes" && i === currentItunesIdx ? " active" : "");
-        div.innerHTML = `
-          <img src="${t.artworkUrl100}" alt="">
-          <div class="track-info">
-            <div class="track-title">${t.trackName}</div>
-            <div class="track-artist">${t.artistName}</div>
-          </div>
-        `;
-        div.onclick = () => playItunes(i);
-        el.appendChild(div);
+        const d = document.createElement("div");
+        d.className = "track" + (active === "it" && idx === i ? " active" : "");
+        d.innerHTML = `<div class="track-info"><div class="track-title">${t.trackName}</div><div class="track-artist">${t.artistName}</div></div>`;
+        d.onclick = () => playItunes(i);
+        el.appendChild(d);
       });
     }
-    function playItunes(i) {
-      if (i < 0 || i >= itunesTracks.length) return;
-      stopYt();
-      activeSource = "itunes"; currentItunesIdx = i; currentMp3Idx = -1;
-      const t = itunesTracks[i];
-      audio.classList.remove("hidden-audio");
-      audio.src = t.previewUrl; audio.play().catch(() => {});
-      barTitleEl.textContent = t.trackName + " — " + t.artistName + " (30s)";
-      updateMediaSession(t.trackName, t.artistName);
-      renderItunes(); renderMp3List();
+
+    function playMp3(i) {
+      if (!mp3Tracks[i]) return;
+      active = "mp3"; idx = i;
+      document.getElementById("yt-iframe").src = "";
+      document.getElementById("yt-player-wrap").classList.remove("show");
+      audio.src = mp3Tracks[i].url;
+      audio.play().catch(() => { document.getElementById("mp3-msg").textContent = "Trình duyệt chặn tự phát hoặc link MP3 lỗi."; });
+      document.getElementById("bar-title").textContent = "MP3: " + mp3Tracks[i].title;
+      renderMp3(); renderYt(); renderItunes();
     }
+
+    function playYt(i) {
+      if (!ytTracks[i]) return;
+      active = "yt"; idx = i;
+      audio.pause(); audio.removeAttribute("src"); audio.load();
+      document.getElementById("yt-player-wrap").classList.add("show");
+      document.getElementById("yt-iframe").src = "https://www.youtube.com/embed/" + ytTracks[i].id + "?autoplay=1&playsinline=1";
+      document.getElementById("bar-title").textContent = "YouTube: " + ytTracks[i].title;
+      renderMp3(); renderYt(); renderItunes();
+    }
+
+    function playItunes(i) {
+      if (!itunesTracks[i]) return;
+      active = "it"; idx = i;
+      document.getElementById("yt-iframe").src = "";
+      document.getElementById("yt-player-wrap").classList.remove("show");
+      audio.src = itunesTracks[i].previewUrl;
+      audio.play().catch(() => {});
+      document.getElementById("bar-title").textContent = itunesTracks[i].trackName + " (30s)";
+      renderMp3(); renderYt(); renderItunes();
+    }
+
+    function extractYtId(u) {
+      const m = (u || "").trim().match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    document.getElementById("mp3-form").onsubmit = (e) => {
+      e.preventDefault();
+      const url = document.getElementById("mp3-url").value.trim();
+      const title = document.getElementById("mp3-title").value.trim() || "Bài MP3";
+      if (!url) return;
+      mp3Tracks.unshift({ url, title });
+      safeSave("sw_mp3", mp3Tracks);
+      playMp3(0);
+      e.target.reset();
+    };
+
+    document.getElementById("yt-form").onsubmit = (e) => {
+      e.preventDefault();
+      const id = extractYtId(document.getElementById("yt-url").value);
+      const title = document.getElementById("yt-title").value.trim() || ("Video " + (id || ""));
+      if (!id) { document.getElementById("yt-msg").textContent = "Link YouTube không hợp lệ."; return; }
+      document.getElementById("yt-msg").textContent = "";
+      ytTracks.unshift({ id, title });
+      safeSave("sw_yt", ytTracks);
+      playYt(0);
+      e.target.reset();
+    };
+
+    document.getElementById("btn-reset").onclick = () => {
+      try { localStorage.removeItem("sw_mp3"); localStorage.removeItem("sw_yt"); } catch {}
+      mp3Tracks = []; ytTracks = []; active = null; idx = -1;
+      renderMp3(); renderYt(); renderItunes();
+    };
+
     async function search(q) {
       q = (q || "").trim(); if (!q) return;
-   
+      document.getElementById("debug").textContent = "Đang tìm...";
+      try {
+        const res = await fetch("https://itunes.apple.com/search?term=" + encodeURIComponent(q) + "&media=music&entity=song&limit=10");
+        const data = await res.json();
+        itunesTracks = (data.results || []).filter(x => x.previewUrl);
+        document.getElementById("debug").textContent = itunesTracks.length ? "" : "Không có kết quả.";
+      } catch {
+        itunesTracks = [];
+        document.getElementById("debug").textContent = "Không tải được iTunes (vẫn dùng được MP3/YouTube).";
+      }
+      renderItunes();
+    }
+
+    document.getElementById("search-form").onsubmit = (e) => { e.preventDefault(); search(document.getElementById("search-input").value); };
+
+    try {
+      mp3Tracks = safeLoad("sw_mp3");
+      ytTracks = safeLoad("sw_yt");
+      renderMp3();
+      renderYt();
+      search("Sơn Tùng M-TP");
+    } catch (e) {
+      showErr(e.message);
+    }
+  </script>
+</body>
+</html>
