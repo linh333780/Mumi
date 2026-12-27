@@ -3,75 +3,139 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SoundWave — Nghe nhạc</title>
+  <title>SoundWave — Nghe nhạc YouTube & Khám phá</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      margin: 0; min-height: 100vh; color: #fff; background: #0b0f19; padding-bottom: 120px;
+      margin: 0; min-height: 100vh; color: #fff; background: #0b0f19; padding-bottom: 110px;
       background-size: cover; background-position: center; background-attachment: fixed;
     }
     .overlay { background: rgba(8, 12, 24, 0.72); min-height: 100vh; }
     header {
-      position: sticky; top: 0; z-index: 10; padding: 12px 16px;
+      position: sticky; top: 0; z-index: 20; padding: 12px 16px;
       background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px);
       display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.12);
     }
     .brand { font-weight: 700; font-size: 16px; color: #38bdf8; white-space: nowrap; }
-    form { flex: 1; display: flex; gap: 6px; }
+    form.search-bar { flex: 1; display: flex; gap: 6px; }
     input[type="text"] {
       flex: 1; min-width: 0; padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2);
       background: rgba(255,255,255,0.1); color: #fff; font-size: 14px; outline: none;
     }
-    button, a.pill {
+    input[type="text"]::placeholder { color: #cbd5e1; opacity: 0.75; }
+    button {
       padding: 8px 14px; border-radius: 999px; border: none; background: #38bdf8;
-      color: #0b0f19; font-weight: 600; font-size: 13px; cursor: pointer; text-decoration: none;
+      color: #0b0f19; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap;
     }
+    button:active { transform: scale(0.97); }
     .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; }
+    .btn-yt { background: #ef4444; color: #fff; }
+    .btn-del { background: rgba(239,68,68,0.2); color: #fca5a5; padding: 5px 10px; font-size: 12px; }
     main { max-width: 900px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
     .card {
-      background: rgba(17, 25, 40, 0.82); border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 20px; padding: 16px;
+      background: rgba(17, 25, 40, 0.84); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 16px;
     }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .yt-form { display: grid; gap: 8px; }
+    .yt-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .yt-player-wrap {
+      margin-top: 12px; border-radius: 14px; overflow: hidden; background: #000;
+      aspect-ratio: 16 / 9; display: none; border: 1px solid rgba(255,255,255,0.15);
+    }
+    .yt-player-wrap.show { display: block; }
+    .yt-player-wrap iframe { width: 100%; height: 100%; border: 0; }
     .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .list { display: grid; gap: 10px; margin-top: 12px; }
+    .list { display: grid; gap: 10px; margin-top: 10px; }
     .track {
       display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 14px;
       background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); cursor: pointer;
     }
-    .track.active { background: rgba(56, 189, 248, 0.25); border-color: #38bdf8; }
-    .track img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .track.active { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; }
+    .track.yt-item.active { background: rgba(239, 68, 68, 0.22); border-color: #ef4444; }
+    .track img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: #1e293b; }
     .track-info { min-width: 0; flex: 1; }
     .track-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .track-artist { font-size: 12px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.2); color: #7dd3fc; margin-left: 6px; }
-    footer {
-      position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 16px;
-      background: rgba(15, 23, 42, 0.96); border-top: 1px solid rgba(255,255,255,0.15);
-      display: flex; flex-direction: column; gap: 8px; z-index: 20;
+    .track-artist { font-size: 12px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .badge {
+      display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px;
+      border-radius: 999px; margin-left: 6px; vertical-align: middle;
     }
-    .player-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge-full { background: rgba(239,68,68,0.25); color: #fca5a5; }
+    .badge-30s { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+    footer {
+      position: fixed; bottom: 0; left: 0; right: 0; padding: 10px 16px;
+      background: rgba(15, 23, 42, 0.96); border-top: 1px solid rgba(255,255,255,0.15);
+      display: flex; flex-direction: column; gap: 6px; z-index: 25;
+    }
+    .player-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     audio { width: 100%; height: 34px; }
-    #debug { font-size: 12px; color: #fbbf24; margin-top: 8px; }
+    #debug { font-size: 12px; color: #fbbf24; margin-top: 6px; }
+    .modal {
+      display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.75);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: #111827; border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px; padding: 20px; width: 100%; max-width: 380px;
+    }
+    .bg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+    .bg-btn { height: 50px; border-radius: 10px; color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .empty-note { font-size: 13px; color: #94a3b8; text-align: center; padding: 12px 0; }
   </style>
 </head>
 <body>
   <div class="overlay">
     <header>
       <span class="brand">SoundWave</span>
-      <form id="search-form">
-        <input id="search-input" type="text" placeholder="Tìm bài hát..." />
+      <form id="search-form" class="search-bar">
+        <input id="search-input" type="text" placeholder="Tìm nhanh (30s)..." />
         <button type="submit">Tìm</button>
       </form>
-      <a id="ext-link" class="pill btn-ghost" href="https://www.youtube.com" target="_blank" rel="noopener">YT Full</a>
+      <button type="button" class="btn-ghost" id="btn-bg">Nền</button>
     </header>
 
     <main>
+      <!-- MỤC THÊM NHẠC TỪ LINK YOUTUBE (FULL BÀI) -->
       <div class="card">
-        <div style="font-weight:700; font-size:18px;">
-          <span id="now-title">Chưa chọn bài hát</span>
-          <span id="mode-badge" class="badge">30s</span>
+        <div class="section-head">
+          <strong>▶ Nghe full bài từ YouTube</strong>
+          <span class="badge badge-full">FULL</span>
         </div>
-        <div style="font-size:13px; color:#cbd5e1; margin-top:4px;" id="now-artist">Bấm bài để thử dò bản full, fallback 30s nếu bị chặn</div>
+        <form id="yt-form" class="yt-form">
+          <input id="yt-url" type="text" placeholder="Dán link video YouTube (youtu.be/... hoặc youtube.com/watch?v=...)" required />
+          <div class="yt-row">
+            <input id="yt-title" type="text" placeholder="Tên bài hát (không bắt buộc)" />
+            <button type="submit" class="btn-yt">Thêm &amp; Phát</button>
+          </div>
+        </form>
+        <div id="yt-msg" style="font-size:12px; color:#fca5a5; margin-top:6px;"></div>
+
+        <!-- Khung phát video YouTube -->
+        <div id="yt-player-wrap" class="yt-player-wrap">
+          <iframe
+            id="yt-iframe"
+            src=""
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+        </div>
+
+        <!-- Danh sách nhạc YouTube đã lưu -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+          <span style="font-size:13px; color:#cbd5e1; font-weight:600;">Danh sách YouTube của bạn</span>
+          <span id="yt-count" style="font-size:12px; color:#94a3b8;">0 bài</span>
+        </div>
+        <div id="yt-list" class="list"></div>
+      </div>
+
+      <!-- GỢI Ý & KẾT QUẢ TÌM KIẾM NHANH (ITUNES 30S) -->
+      <div class="card">
+        <div class="section-head">
+          <strong id="list-title">Khám phá nhạc nhanh</strong>
+          <span class="badge badge-30s">Preview 30s</span>
+        </div>
         <div class="tags">
           <button type="button" class="btn-ghost tag" data-q="Sơn Tùng M-TP">Sơn Tùng</button>
           <button type="button" class="btn-ghost tag" data-q="HIEUTHUHAI">HIEUTHUHAI</button>
@@ -79,17 +143,11 @@
           <button type="button" class="btn-ghost tag" data-q="Vũ.">Vũ.</button>
         </div>
         <div id="debug"></div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong id="list-title">Danh sách nhạc</strong>
-          <span id="list-count" style="font-size:12px; color:#94a3b8;">0 bài hát</span>
-        </div>
         <div id="track-list" class="list"></div>
       </div>
     </main>
 
+    <!-- Thanh phát nhạc phía dưới -->
     <footer>
       <div class="player-row">
         <div style="min-width:0; flex:1;">
@@ -102,27 +160,147 @@
     </footer>
   </div>
 
+  <!-- Modal đổi ảnh nền -->
+  <div class="modal" id="bg-modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Đổi ảnh nền</strong>
+        <button type="button" class="btn-ghost" id="close-bg">Đóng</button>
+      </div>
+      <div class="bg-grid">
+        <button type="button" class="bg-btn" style="background:linear-gradient(135deg,#0f172a,#1e3a8a,#6d28d9);" data-bg="linear-gradient(135deg,#0f172a,#1e3a8a,#6d28d9)">Aurora</button>
+        <button type="button" class="bg-btn" style="background:linear-gradient(135deg,#090d16,#0f4c5c,#1b263b);" data-bg="linear-gradient(135deg,#090d16,#0f4c5c,#1b263b)">Midnight</button>
+      </div>
+      <input type="text" id="bg-url" placeholder="Dán link ảnh URL..." style="width:100%; margin-bottom:8px;" />
+      <button type="button" id="apply-bg" style="width:100%; margin-bottom:10px;">Áp dụng link ảnh</button>
+      <input type="file" id="bg-file" accept="image/*" style="width:100%; font-size:12px;" />
+    </div>
+  </div>
+
   <script>
-    const PIPED_INSTANCES = [
-      "https://pipedapi.kavin.rocks",
-      "https://pipedapi-libre.kavin.rocks"
-    ];
     const audio = document.getElementById("audio");
+    const ytWrap = document.getElementById("yt-player-wrap");
+    const ytIframe = document.getElementById("yt-iframe");
+    const ytListEl = document.getElementById("yt-list");
+    const ytCountEl = document.getElementById("yt-count");
+    const ytMsgEl = document.getElementById("yt-msg");
     const listEl = document.getElementById("track-list");
     const debugEl = document.getElementById("debug");
-    const badgeEl = document.getElementById("mode-badge");
-    const extLink = document.getElementById("ext-link");
-    let tracks = [];
-    let idx = -1;
+    const barTitleEl = document.getElementById("bar-title");
 
-    function setDebug(msg) { debugEl.textContent = msg; }
+    let ytTracks = [];
+    let currentYtIdx = -1;
+    let itunesTracks = [];
+    let currentItunesIdx = -1;
 
-    function render() {
-      document.getElementById("list-count").textContent = tracks.length + " bài hát";
-      listEl.innerHTML = "";
-      tracks.forEach((t, i) => {
+    // ===== TÁCH VIDEO ID TỪ MỌI DẠNG LINK YOUTUBE =====
+    function extractYouTubeId(url) {
+      url = (url || "").trim();
+      const regex = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      const match = url.match(regex);
+      if (match && match[1]) return match[1];
+      if (/^[a-zA-Z0-9_-]{11}$/.test(url)) return url;
+      return null;
+    }
+
+    function saveYtTracks() {
+      try { localStorage.setItem("soundwave_yt_tracks", JSON.stringify(ytTracks)); } catch {}
+    }
+
+    function loadYtTracks() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("soundwave_yt_tracks") || "[]");
+        if (Array.isArray(saved)) ytTracks = saved;
+      } catch { ytTracks = []; }
+    }
+
+    function renderYtList() {
+      ytCountEl.textContent = ytTracks.length + " bài";
+      ytListEl.innerHTML = "";
+      if (ytTracks.length === 0) {
+        ytListEl.innerHTML = '<div class="empty-note">Chưa có bài hát nào. Hãy dán link YouTube ở trên!</div>';
+        return;
+      }
+      ytTracks.forEach((t, i) => {
         const div = document.createElement("div");
-        div.className = "track" + (i === idx ? " active" : "");
+        div.className = "track yt-item" + (i === currentYtIdx ? " active" : "");
+        div.innerHTML = `
+          <img src="https://img.youtube.com/vi/${t.id}/hqdefault.jpg" alt="">
+          <div class="track-info">
+            <div class="track-title">${t.title}</div>
+            <div class="track-artist">YouTube • Full bài</div>
+          </div>
+          <button type="button" class="btn-del" data-del="${i}">Xóa</button>
+        `;
+        div.onclick = (e) => {
+          if (e.target.closest("[data-del]")) return;
+          playYt(i);
+        };
+        div.querySelector("[data-del]").onclick = (e) => {
+          e.stopPropagation();
+          ytTracks.splice(i, 1);
+          if (currentYtIdx === i) {
+            currentYtIdx = -1;
+            ytIframe.src = "";
+            ytWrap.classList.remove("show");
+          } else if (currentYtIdx > i) {
+            currentYtIdx--;
+          }
+          saveYtTracks();
+          renderYtList();
+        };
+        ytListEl.appendChild(div);
+      });
+    }
+
+    function playYt(i) {
+      if (i < 0 || i >= ytTracks.length) return;
+      // Dừng audio 30s nếu đang phát
+      audio.pause();
+      currentItunesIdx = -1;
+      renderItunes();
+
+      currentYtIdx = i;
+      const t = ytTracks[i];
+      ytWrap.classList.add("show");
+      ytIframe.src = `https://www.youtube.com/embed/${t.id}?autoplay=1&rel=0`;
+      barTitleEl.textContent = "YouTube (Full): " + t.title;
+      renderYtList();
+    }
+
+    document.getElementById("yt-form").onsubmit = (e) => {
+      e.preventDefault();
+      const rawUrl = document.getElementById("yt-url").value.trim();
+      const customTitle = document.getElementById("yt-title").value.trim();
+      const id = extractYouTubeId(rawUrl);
+      if (!id) {
+        ytMsgEl.textContent = "Link YouTube không hợp lệ. Vui lòng kiểm tra lại!";
+        return;
+      }
+      ytMsgEl.textContent = "";
+      const existingIdx = ytTracks.findIndex(x => x.id === id);
+      if (existingIdx !== -1) {
+        if (customTitle) ytTracks[existingIdx].title = customTitle;
+        saveYtTracks();
+        playYt(existingIdx);
+      } else {
+        ytTracks.unshift({
+          id,
+          title: customTitle || `Video YouTube (${id})`
+        });
+        saveYtTracks();
+        playYt(0);
+      }
+      document.getElementById("yt-url").value = "";
+      document.getElementById("yt-title").value = "";
+    };
+
+    // ===== TÌM KIẾM NHANH ITUNES (PREVIEW 30S) =====
+    function renderItunes() {
+      listEl.innerHTML = "";
+      itunesTracks.forEach((t, i) => {
+        const div = document.createElement("div");
+        div.className = "track" + (i === currentItunesIdx ? " active" : "");
         div.innerHTML = `
           <img src="${t.artworkUrl100}" alt="">
           <div class="track-info">
@@ -130,85 +308,103 @@
             <div class="track-artist">${t.artistName}</div>
           </div>
         `;
-        div.onclick = () => playTrack(i);
+        div.onclick = () => playItunes(i);
         listEl.appendChild(div);
       });
     }
 
-    async function findFullStream(query) {
-      for (const base of PIPED_INSTANCES) {
-        try {
-          const r = await fetch(`${base}/search?q=${encodeURIComponent(query)}&filter=music_songs`, { signal: AbortSignal.timeout(4500) });
-          const data = await r.json();
-          const first = (data.items || []).find(x => x.url && x.url.includes("/watch?v="));
-          if (!first) continue;
-          const vid = first.url.split("v=")[1].split("&")[0];
-          const sRes = await fetch(`${base}/streams/${vid}`, { signal: AbortSignal.timeout(4500) });
-          const sData = await sRes.json();
-          const audioStream = (sData.audioStreams || [])
-            .filter(a => a.url && (a.mimeType || "").includes("audio"))
-            .sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0))[0];
-          if (audioStream?.url) {
-            return { url: audioStream.url, watchUrl: `https://www.youtube.com/watch?v=${vid}` };
-          }
-        } catch {}
-      }
-      return null;
-    }
+    function playItunes(i) {
+      if (i < 0 || i >= itunesTracks.length) return;
+      // Dừng YouTube nếu đang phát
+      ytIframe.src = "";
+      currentYtIdx = -1;
+      ytWrap.classList.remove("show");
+      renderYtList();
 
-    async function playTrack(i) {
-      if (i < 0 || i >= tracks.length) return;
-      idx = i;
-      const t = tracks[i];
-      const query = `${t.trackName} ${t.artistName}`;
-      extLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
-      document.getElementById("now-title").textContent = t.trackName;
-      document.getElementById("now-artist").textContent = t.artistName;
-      document.getElementById("bar-title").textContent = `${t.trackName} — ${t.artistName}`;
-      setDebug("Đang tìm stream full...");
-      badgeEl.textContent = "Đang dò";
-      render();
-
-      const full = await findFullStream(query);
-      if (full?.url) {
-        audio.src = full.url;
-        extLink.href = full.watchUrl;
-        badgeEl.textContent = "FULL";
-        setDebug("Đang phát luồng full (nếu bị đứng/lỗi do mạng, đổi sang nút YT Full).");
-      } else {
-        audio.src = t.previewUrl;
-        badgeEl.textContent = "30s";
-        setDebug("Không lấy được luồng full trên trình duyệt, đang phát bản preview 30s của iTunes.");
-      }
+      currentItunesIdx = i;
+      const t = itunesTracks[i];
+      audio.src = t.previewUrl;
       audio.play().catch(() => {});
+      barTitleEl.textContent = t.trackName + " — " + t.artistName + " (30s)";
+      renderItunes();
     }
 
     async function search(q) {
       q = (q || "").trim();
       if (!q) return;
       document.getElementById("list-title").textContent = "Kết quả: " + q;
-      setDebug("Đang tải danh sách...");
+      debugEl.textContent = "Đang tìm...";
       try {
-        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=15`);
+        const res = await fetch("https://itunes.apple.com/search?term=" + encodeURIComponent(q) + "&media=music&entity=song&limit=12");
         const data = await res.json();
-        tracks = (data.results || []).filter(x => x.previewUrl);
-        setDebug(tracks.length ? "" : "Không có kết quả.");
+        itunesTracks = (data.results || []).filter(x => x.previewUrl);
+        debugEl.textContent = itunesTracks.length ? "" : "Không tìm thấy kết quả.";
       } catch {
-        tracks = [];
-        setDebug("Lỗi tải danh sách từ iTunes.");
+        itunesTracks = [];
+        debugEl.textContent = "Lỗi tải danh sách từ iTunes.";
       }
-      idx = -1;
-      render();
+      currentItunesIdx = -1;
+      renderItunes();
     }
 
-    document.getElementById("search-form").onsubmit = (e) => { e.preventDefault(); search(document.getElementById("search-input").value); };
-    document.querySelectorAll(".tag").forEach(b => b.onclick = () => {
-      document.getElementById("search-input").value = b.dataset.q;
-      search(b.dataset.q);
+    document.getElementById("search-form").onsubmit = (e) => {
+      e.preventDefault();
+      search(document.getElementById("search-input").value);
+    };
+    document.querySelectorAll(".tag").forEach(btn => {
+      btn.onclick = () => {
+        const q = btn.getAttribute("data-q");
+        document.getElementById("search-input").value = q;
+        search(q);
+      };
     });
-    document.getElementById("btn-prev").onclick = () => { if (tracks.length) playTrack((idx - 1 + tracks.length) % tracks.length); };
-    document.getElementById("btn-next").onclick = () => { if (tracks.length) playTrack((idx + 1) % tracks.length); };
 
+    document.getElementById("btn-prev").onclick = () => {
+      if (currentYtIdx !== -1 && ytTracks.length) {
+        playYt((currentYtIdx - 1 + ytTracks.length) % ytTracks.length);
+      } else if (itunesTracks.length) {
+        playItunes((currentItunesIdx - 1 + itunesTracks.length) % itunesTracks.length);
+      }
+    };
+    document.getElementById("btn-next").onclick = () => {
+      if (currentYtIdx !== -1 && ytTracks.length) {
+        playYt((currentYtIdx + 1) % ytTracks.length);
+      } else if (itunesTracks.length) {
+        playItunes((currentItunesIdx + 1) % itunesTracks.length);
+      }
+    };
+
+    // ===== ĐỔI ẢNH NỀN =====
+    const modal = document.getElementById("bg-modal");
+    function setBg(bg) {
+      document.body.style.backgroundImage = bg;
+      try { localStorage.setItem("soundwave_bg_css", bg); } catch {}
+    }
+    try {
+      const savedBg = localStorage.getItem("soundwave_bg_css");
+      if (savedBg) document.body.style.backgroundImage = savedBg;
+    } catch {}
+
+    document.getElementById("btn-bg").onclick = () => modal.classList.add("open");
+    document.getElementById("close-bg").onclick = () => modal.classList.remove("open");
+    document.querySelectorAll(".bg-btn").forEach(b => {
+      b.onclick = () => { setBg(b.getAttribute("data-bg")); modal.classList.remove("open"); };
+    });
+    document.getElementById("apply-bg").onclick = () => {
+      const url = document.getElementById("bg-url").value.trim();
+      if (url) { setBg(`url("${url}")`); modal.classList.remove("open"); }
+    };
+    document.getElementById("bg-file").onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { setBg(`url("${r.result}")`); modal.classList.remove("open"); };
+      r.readAsDataURL(f);
+    };
+
+    // Khởi tạo
+    loadYtTracks();
+    renderYtList();
     search("Sơn Tùng M-TP");
   </script>
 </body>
