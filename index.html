@@ -7,13 +7,13 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      margin: 0; min-height: 100vh; color: #fff; background: #0b0f19; padding-bottom: 110px;
+      margin: 0; min-height: 100vh; color: #fff; background: #0b0f19; padding-bottom: 120px;
       background-size: cover; background-position: center; background-attachment: fixed;
     }
     .overlay { background: rgba(8, 12, 24, 0.72); min-height: 100vh; }
     header {
       position: sticky; top: 0; z-index: 10; padding: 12px 16px;
-      background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px);
       display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.12);
     }
     .brand { font-weight: 700; font-size: 16px; color: #38bdf8; white-space: nowrap; }
@@ -22,14 +22,14 @@
       flex: 1; min-width: 0; padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2);
       background: rgba(255,255,255,0.1); color: #fff; font-size: 14px; outline: none;
     }
-    button {
+    button, a.pill {
       padding: 8px 14px; border-radius: 999px; border: none; background: #38bdf8;
-      color: #0b0f19; font-weight: 600; font-size: 13px; cursor: pointer;
+      color: #0b0f19; font-weight: 600; font-size: 13px; cursor: pointer; text-decoration: none;
     }
     .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; }
     main { max-width: 900px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
     .card {
-      background: rgba(17, 25, 40, 0.8); border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(17, 25, 40, 0.82); border: 1px solid rgba(255,255,255,0.12);
       border-radius: 20px; padding: 16px;
     }
     .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -43,22 +43,15 @@
     .track-info { min-width: 0; flex: 1; }
     .track-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .track-artist { font-size: 12px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.2); color: #7dd3fc; margin-left: 6px; }
     footer {
       position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 16px;
       background: rgba(15, 23, 42, 0.96); border-top: 1px solid rgba(255,255,255,0.15);
       display: flex; flex-direction: column; gap: 8px; z-index: 20;
     }
-    .player-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .player-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     audio { width: 100%; height: 34px; }
     #debug { font-size: 12px; color: #fbbf24; margin-top: 8px; }
-    .modal {
-      display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.75);
-      align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal.open { display: flex; }
-    .modal-box { background: #111827; border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 20px; width: 100%; max-width: 360px; }
-    .bg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
-    .bg-btn { height: 50px; border-radius: 10px; color: #fff; border: 1px solid rgba(255,255,255,0.3); }
   </style>
 </head>
 <body>
@@ -69,13 +62,16 @@
         <input id="search-input" type="text" placeholder="Tìm bài hát..." />
         <button type="submit">Tìm</button>
       </form>
-      <button type="button" class="btn-ghost" id="btn-bg">Nền</button>
+      <a id="ext-link" class="pill btn-ghost" href="https://www.youtube.com" target="_blank" rel="noopener">YT Full</a>
     </header>
 
     <main>
       <div class="card">
-        <div style="font-weight:700; font-size:18px;" id="now-title">Chưa chọn bài hát</div>
-        <div style="font-size:13px; color:#cbd5e1; margin-top:4px;" id="now-artist">Bấm vào một bài hát bên dưới để nghe</div>
+        <div style="font-weight:700; font-size:18px;">
+          <span id="now-title">Chưa chọn bài hát</span>
+          <span id="mode-badge" class="badge">30s</span>
+        </div>
+        <div style="font-size:13px; color:#cbd5e1; margin-top:4px;" id="now-artist">Bấm bài để thử dò bản full, fallback 30s nếu bị chặn</div>
         <div class="tags">
           <button type="button" class="btn-ghost tag" data-q="Sơn Tùng M-TP">Sơn Tùng</button>
           <button type="button" class="btn-ghost tag" data-q="HIEUTHUHAI">HIEUTHUHAI</button>
@@ -106,52 +102,23 @@
     </footer>
   </div>
 
-  <!-- Modal đổi nền -->
-  <div class="modal" id="bg-modal">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>Đổi ảnh nền</strong>
-        <button type="button" class="btn-ghost" id="close-bg">Đóng</button>
-      </div>
-      <div class="bg-grid">
-        <button type="button" class="bg-btn" style="background:linear-gradient(135deg,#0f172a,#1e3a8a,#6d28d9);" data-bg="linear-gradient(135deg,#0f172a,#1e3a8a,#6d28d9)">Aurora</button>
-        <button type="button" class="bg-btn" style="background:linear-gradient(135deg,#090d16,#0f4c5c,#1b263b);" data-bg="linear-gradient(135deg,#090d16,#0f4c5c,#1b263b)">Midnight</button>
-      </div>
-      <input type="text" id="bg-url" placeholder="Dán link ảnh URL..." style="width:100%; margin-bottom:8px;" />
-      <button type="button" id="apply-bg" style="width:100%; margin-bottom:10px;">Áp dụng link ảnh</button>
-      <input type="file" id="bg-file" accept="image/*" style="width:100%; font-size:12px;" />
-    </div>
-  </div>
-
   <script>
-    const FALLBACK = [
-      {
-        trackName: "Nhạc Demo 1 - SoundHelix",
-        artistName: "Test Audio",
-        artworkUrl100: "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?auto=format&fit=crop&w=200&q=80",
-        previewUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
-      },
-      {
-        trackName: "Nhạc Demo 2 - SoundHelix",
-        artistName: "Test Audio",
-        artworkUrl100: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=200&q=80",
-        previewUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
-      }
+    const PIPED_INSTANCES = [
+      "https://pipedapi.kavin.rocks",
+      "https://pipedapi-libre.kavin.rocks"
     ];
-
     const audio = document.getElementById("audio");
     const listEl = document.getElementById("track-list");
-    const countEl = document.getElementById("list-count");
     const debugEl = document.getElementById("debug");
-    let tracks = FALLBACK.slice();
+    const badgeEl = document.getElementById("mode-badge");
+    const extLink = document.getElementById("ext-link");
+    let tracks = [];
     let idx = -1;
 
-    function showDebug(msg) {
-      debugEl.textContent = msg;
-    }
+    function setDebug(msg) { debugEl.textContent = msg; }
 
     function render() {
-      countEl.textContent = tracks.length + " bài hát";
+      document.getElementById("list-count").textContent = tracks.length + " bài hát";
       listEl.innerHTML = "";
       tracks.forEach((t, i) => {
         const div = document.createElement("div");
@@ -168,92 +135,80 @@
       });
     }
 
-    function playTrack(i) {
+    async function findFullStream(query) {
+      for (const base of PIPED_INSTANCES) {
+        try {
+          const r = await fetch(`${base}/search?q=${encodeURIComponent(query)}&filter=music_songs`, { signal: AbortSignal.timeout(4500) });
+          const data = await r.json();
+          const first = (data.items || []).find(x => x.url && x.url.includes("/watch?v="));
+          if (!first) continue;
+          const vid = first.url.split("v=")[1].split("&")[0];
+          const sRes = await fetch(`${base}/streams/${vid}`, { signal: AbortSignal.timeout(4500) });
+          const sData = await sRes.json();
+          const audioStream = (sData.audioStreams || [])
+            .filter(a => a.url && (a.mimeType || "").includes("audio"))
+            .sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0))[0];
+          if (audioStream?.url) {
+            return { url: audioStream.url, watchUrl: `https://www.youtube.com/watch?v=${vid}` };
+          }
+        } catch {}
+      }
+      return null;
+    }
+
+    async function playTrack(i) {
       if (i < 0 || i >= tracks.length) return;
       idx = i;
       const t = tracks[i];
-      audio.src = t.previewUrl;
-      audio.play().catch(e => showDebug("Bấm nút Play ở thanh dưới để nghe nhé."));
+      const query = `${t.trackName} ${t.artistName}`;
+      extLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
       document.getElementById("now-title").textContent = t.trackName;
       document.getElementById("now-artist").textContent = t.artistName;
-      document.getElementById("bar-title").textContent = t.trackName + " — " + t.artistName;
+      document.getElementById("bar-title").textContent = `${t.trackName} — ${t.artistName}`;
+      setDebug("Đang tìm stream full...");
+      badgeEl.textContent = "Đang dò";
       render();
+
+      const full = await findFullStream(query);
+      if (full?.url) {
+        audio.src = full.url;
+        extLink.href = full.watchUrl;
+        badgeEl.textContent = "FULL";
+        setDebug("Đang phát luồng full (nếu bị đứng/lỗi do mạng, đổi sang nút YT Full).");
+      } else {
+        audio.src = t.previewUrl;
+        badgeEl.textContent = "30s";
+        setDebug("Không lấy được luồng full trên trình duyệt, đang phát bản preview 30s của iTunes.");
+      }
+      audio.play().catch(() => {});
     }
 
     async function search(q) {
       q = (q || "").trim();
       if (!q) return;
       document.getElementById("list-title").textContent = "Kết quả: " + q;
-      showDebug("Đang tìm: " + q + "...");
+      setDebug("Đang tải danh sách...");
       try {
-        const res = await fetch("https://itunes.apple.com/search?term=" + encodeURIComponent(q) + "&media=music&entity=song&limit=15");
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=15`);
         const data = await res.json();
-        const found = (data.results || []).filter(x => x.previewUrl);
-        if (found.length > 0) {
-          tracks = found;
-          showDebug("");
-        } else {
-          tracks = FALLBACK.slice();
-          showDebug("Không tìm thấy trên iTunes, đang hiện nhạc Demo.");
-        }
-      } catch (err) {
-        tracks = FALLBACK.slice();
-        showDebug("Mạng/iTunes API lỗi, đang hiện nhạc Demo.");
+        tracks = (data.results || []).filter(x => x.previewUrl);
+        setDebug(tracks.length ? "" : "Không có kết quả.");
+      } catch {
+        tracks = [];
+        setDebug("Lỗi tải danh sách từ iTunes.");
       }
       idx = -1;
       render();
     }
 
-    document.getElementById("search-form").onsubmit = (e) => {
-      e.preventDefault();
-      search(document.getElementById("search-input").value);
-    };
-
-    document.querySelectorAll(".tag").forEach(btn => {
-      btn.onclick = () => {
-        const q = btn.getAttribute("data-q");
-        document.getElementById("search-input").value = q;
-        search(q);
-      };
+    document.getElementById("search-form").onsubmit = (e) => { e.preventDefault(); search(document.getElementById("search-input").value); };
+    document.querySelectorAll(".tag").forEach(b => b.onclick = () => {
+      document.getElementById("search-input").value = b.dataset.q;
+      search(b.dataset.q);
     });
+    document.getElementById("btn-prev").onclick = () => { if (tracks.length) playTrack((idx - 1 + tracks.length) % tracks.length); };
+    document.getElementById("btn-next").onclick = () => { if (tracks.length) playTrack((idx + 1) % tracks.length); };
 
-    document.getElementById("btn-prev").onclick = () => {
-      if (tracks.length) playTrack((idx - 1 + tracks.length) % tracks.length);
-    };
-    document.getElementById("btn-next").onclick = () => {
-      if (tracks.length) playTrack((idx + 1) % tracks.length);
-    };
-
-    // Đổi nền
-    const modal = document.getElementById("bg-modal");
-    document.getElementById("btn-bg").onclick = () => modal.classList.add("open");
-    document.getElementById("close-bg").onclick = () => modal.classList.remove("open");
-    document.querySelectorAll(".bg-btn").forEach(b => {
-      b.onclick = () => {
-        document.body.style.backgroundImage = b.getAttribute("data-bg");
-        modal.classList.remove("open");
-      };
-    });
-    document.getElementById("apply-bg").onclick = () => {
-      const url = document.getElementById("bg-url").value.trim();
-      if (url) {
-        document.body.style.backgroundImage = `url("${url}")`;
-        modal.classList.remove("open");
-      }
-    };
-    document.getElementById("bg-file").onchange = (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        document.body.style.backgroundImage = `url("${r.result}")`;
-        modal.classList.remove("open");
-      };
-      r.readAsDataURL(f);
-    };
-
-    // Khởi tạo ngay lập tức
-    render();
     search("Sơn Tùng M-TP");
   </script>
 </body>
