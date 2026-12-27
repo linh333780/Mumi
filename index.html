@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      margin: 0; min-height: 100vh; color: #fff; background: #0b0f19; padding-bottom: 110px;
+      margin: 0; min-height: 100vh; color: #fff; background: #0b0f19; padding-bottom: 118px;
       background-size: cover; background-position: center; background-attachment: fixed;
     }
     .overlay { background: rgba(8, 12, 24, 0.72); min-height: 100vh; }
@@ -36,7 +36,7 @@
       background: rgba(17, 25, 40, 0.84); backdrop-filter: blur(12px);
       border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 16px;
     }
-    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
     .yt-form { display: grid; gap: 8px; }
     .yt-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .yt-player-wrap {
@@ -44,7 +44,12 @@
       aspect-ratio: 16 / 9; display: none; border: 1px solid rgba(255,255,255,0.15);
     }
     .yt-player-wrap.show { display: block; }
-    .yt-player-wrap iframe { width: 100%; height: 100%; border: 0; }
+    .yt-player-wrap.mini {
+      position: fixed; right: 12px; bottom: 104px; width: 176px; z-index: 30;
+      margin-top: 0; box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
+    .yt-player-wrap iframe, .yt-player-wrap > div { width: 100%; height: 100%; border: 0; }
+    .note-bg { font-size: 12px; color: #fbbf24; margin-top: 8px; line-height: 1.45; }
     .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .list { display: grid; gap: 10px; margin-top: 10px; }
     .track {
@@ -59,7 +64,7 @@
     .track-artist { font-size: 12px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
     .badge {
       display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px;
-      border-radius: 999px; margin-left: 6px; vertical-align: middle;
+      border-radius: 999px; vertical-align: middle;
     }
     .badge-full { background: rgba(239,68,68,0.25); color: #fca5a5; }
     .badge-30s { background: rgba(56,189,248,0.2); color: #7dd3fc; }
@@ -68,8 +73,9 @@
       background: rgba(15, 23, 42, 0.96); border-top: 1px solid rgba(255,255,255,0.15);
       display: flex; flex-direction: column; gap: 6px; z-index: 25;
     }
-    .player-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .player-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     audio { width: 100%; height: 34px; }
+    audio.hidden-audio { display: none; }
     #debug { font-size: 12px; color: #fbbf24; margin-top: 6px; }
     .modal {
       display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.75);
@@ -97,11 +103,13 @@
     </header>
 
     <main>
-      <!-- MỤC THÊM NHẠC TỪ LINK YOUTUBE (FULL BÀI) -->
       <div class="card">
         <div class="section-head">
           <strong>▶ Nghe full bài từ YouTube</strong>
-          <span class="badge badge-full">FULL</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn-ghost" id="btn-mini-yt" style="padding:4px 10px; font-size:11px;">Thu gọn</button>
+            <span class="badge badge-full">FULL</span>
+          </div>
         </div>
         <form id="yt-form" class="yt-form">
           <input id="yt-url" type="text" placeholder="Dán link video YouTube (youtu.be/... hoặc youtube.com/watch?v=...)" required />
@@ -112,17 +120,13 @@
         </form>
         <div id="yt-msg" style="font-size:12px; color:#fca5a5; margin-top:6px;"></div>
 
-        <!-- Khung phát video YouTube -->
         <div id="yt-player-wrap" class="yt-player-wrap">
-          <iframe
-            id="yt-iframe"
-            src=""
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowfullscreen
-          ></iframe>
+          <div id="yt-player-host"></div>
+        </div>
+        <div class="note-bg">
+          Lưu ý: Link YouTube nhúng thường bị trình duyệt điện thoại dừng khi khóa màn hình. Muốn chạy nền xuyên suốt khi tắt màn hình, hãy dùng file <b>.mp3/.m4a</b> trực tiếp (hỗ trợ Media Session bên dưới).
         </div>
 
-        <!-- Danh sách nhạc YouTube đã lưu -->
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
           <span style="font-size:13px; color:#cbd5e1; font-weight:600;">Danh sách YouTube của bạn</span>
           <span id="yt-count" style="font-size:12px; color:#94a3b8;">0 bài</span>
@@ -130,7 +134,6 @@
         <div id="yt-list" class="list"></div>
       </div>
 
-      <!-- GỢI Ý & KẾT QUẢ TÌM KIẾM NHANH (ITUNES 30S) -->
       <div class="card">
         <div class="section-head">
           <strong id="list-title">Khám phá nhạc nhanh</strong>
@@ -147,7 +150,6 @@
       </div>
     </main>
 
-    <!-- Thanh phát nhạc phía dưới -->
     <footer>
       <div class="player-row">
         <div style="min-width:0; flex:1;">
@@ -160,7 +162,6 @@
     </footer>
   </div>
 
-  <!-- Modal đổi ảnh nền -->
   <div class="modal" id="bg-modal">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -180,20 +181,37 @@
   <script>
     const audio = document.getElementById("audio");
     const ytWrap = document.getElementById("yt-player-wrap");
-    const ytIframe = document.getElementById("yt-iframe");
+    const ytHost = document.getElementById("yt-player-host");
     const ytListEl = document.getElementById("yt-list");
     const ytCountEl = document.getElementById("yt-count");
     const ytMsgEl = document.getElementById("yt-msg");
     const listEl = document.getElementById("track-list");
     const debugEl = document.getElementById("debug");
     const barTitleEl = document.getElementById("bar-title");
+    const btnMiniYt = document.getElementById("btn-mini-yt");
 
     let ytTracks = [];
     let currentYtIdx = -1;
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let pendingYtId = null;
+
     let itunesTracks = [];
     let currentItunesIdx = -1;
 
-    // ===== TÁCH VIDEO ID TỪ MỌI DẠNG LINK YOUTUBE =====
+    function updateMediaSession(title, artist, artworkUrl) {
+      if (!("mediaSession" in navigator)) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title,
+          artist,
+          artwork: artworkUrl ? [{ src: artworkUrl, sizes: "512x512", type: "image/jpeg" }] : []
+        });
+        navigator.mediaSession.setActionHandler("previoustrack", () => document.getElementById("btn-prev").click());
+        navigator.mediaSession.setActionHandler("nexttrack", () => document.getElementById("btn-next").click());
+      } catch {}
+    }
+
     function extractYouTubeId(url) {
       url = (url || "").trim();
       const regex = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
@@ -241,8 +259,7 @@
           ytTracks.splice(i, 1);
           if (currentYtIdx === i) {
             currentYtIdx = -1;
-            ytIframe.src = "";
-            ytWrap.classList.remove("show");
+            stopYt();
           } else if (currentYtIdx > i) {
             currentYtIdx--;
           }
@@ -253,20 +270,77 @@
       });
     }
 
+    function stopYt() {
+      ytWrap.classList.remove("show");
+      if (ytPlayer && typeof ytPlayer.stopVideo === "function") {
+        try { ytPlayer.stopVideo(); } catch {}
+      }
+      ytHost.innerHTML = "";
+      ytPlayer = null;
+    }
+
+    function mountYtPlayer(videoId) {
+      ytWrap.classList.add("show");
+      if (ytApiReady && window.YT && typeof YT.Player === "function") {
+        if (ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+          ytPlayer.loadVideoById(videoId);
+          return;
+        }
+        ytHost.innerHTML = '<div id="yt-frame-slot"></div>';
+        ytPlayer = new YT.Player("yt-frame-slot", {
+          videoId,
+          playerVars: { autoplay: 1, rel: 0, playsinline: 1 },
+          events: {
+            onStateChange: (ev) => {
+              if (ev.data === YT.PlayerState.ENDED && ytTracks.length) {
+                playYt((currentYtIdx + 1) % ytTracks.length);
+              }
+            }
+          }
+        });
+      } else {
+        pendingYtId = videoId;
+        ytHost.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+      }
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      if (pendingYtId && currentYtIdx !== -1) {
+        const id = pendingYtId;
+        pendingYtId = null;
+        mountYtPlayer(id);
+      }
+    };
+
+    (function loadYtApi() {
+      const s = document.createElement("script");
+      s.src = "https://www.youtube.com/iframe_api";
+      s.async = true;
+      document.head.appendChild(s);
+    })();
+
     function playYt(i) {
       if (i < 0 || i >= ytTracks.length) return;
-      // Dừng audio 30s nếu đang phát
       audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      audio.classList.add("hidden-audio");
       currentItunesIdx = -1;
       renderItunes();
 
       currentYtIdx = i;
       const t = ytTracks[i];
-      ytWrap.classList.add("show");
-      ytIframe.src = `https://www.youtube.com/embed/${t.id}?autoplay=1&rel=0`;
+      mountYtPlayer(t.id);
       barTitleEl.textContent = "YouTube (Full): " + t.title;
+      updateMediaSession(t.title, "YouTube", `https://img.youtube.com/vi/${t.id}/hqdefault.jpg`);
       renderYtList();
     }
+
+    btnMiniYt.onclick = () => {
+      const isMini = ytWrap.classList.toggle("mini");
+      btnMiniYt.textContent = isMini ? "Mở rộng" : "Thu gọn";
+    };
 
     document.getElementById("yt-form").onsubmit = (e) => {
       e.preventDefault();
@@ -284,10 +358,7 @@
         saveYtTracks();
         playYt(existingIdx);
       } else {
-        ytTracks.unshift({
-          id,
-          title: customTitle || `Video YouTube (${id})`
-        });
+        ytTracks.unshift({ id, title: customTitle || `Video YouTube (${id})` });
         saveYtTracks();
         playYt(0);
       }
@@ -295,7 +366,6 @@
       document.getElementById("yt-title").value = "";
     };
 
-    // ===== TÌM KIẾM NHANH ITUNES (PREVIEW 30S) =====
     function renderItunes() {
       listEl.innerHTML = "";
       itunesTracks.forEach((t, i) => {
@@ -315,17 +385,17 @@
 
     function playItunes(i) {
       if (i < 0 || i >= itunesTracks.length) return;
-      // Dừng YouTube nếu đang phát
-      ytIframe.src = "";
+      stopYt();
       currentYtIdx = -1;
-      ytWrap.classList.remove("show");
       renderYtList();
 
       currentItunesIdx = i;
       const t = itunesTracks[i];
+      audio.classList.remove("hidden-audio");
       audio.src = t.previewUrl;
       audio.play().catch(() => {});
       barTitleEl.textContent = t.trackName + " — " + t.artistName + " (30s)";
+      updateMediaSession(t.trackName, t.artistName, t.artworkUrl100);
       renderItunes();
     }
 
@@ -374,7 +444,6 @@
       }
     };
 
-    // ===== ĐỔI ẢNH NỀN =====
     const modal = document.getElementById("bg-modal");
     function setBg(bg) {
       document.body.style.backgroundImage = bg;
@@ -398,14 +467,4 @@
       const f = e.target.files[0];
       if (!f) return;
       const r = new FileReader();
-      r.onload = () => { setBg(`url("${r.result}")`); modal.classList.remove("open"); };
-      r.readAsDataURL(f);
-    };
-
-    // Khởi tạo
-    loadYtTracks();
-    renderYtList();
-    search("Sơn Tùng M-TP");
-  </script>
-</body>
-</html>
+      r.onload = () => { setBg(`url("${r.result}")`); m
