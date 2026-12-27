@@ -7,449 +7,317 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Thư viện Google Identity Services -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
-    * {
-      box-sizing: border-box;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: #fff;
-      overflow-x: hidden;
-      background-color: #0b0f19;
-    }
-
-    /* Layer ảnh nền */
-    #bg-layer {
-      position: fixed;
-      inset: -20px;
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      transition: background-image 0.5s ease, filter 0.2s ease;
-      z-index: -2;
-    }
-
-    /* Layer phủ tối */
-    #bg-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 12, 24, 0.55);
-      transition: background 0.2s ease;
-      z-index: -1;
-    }
-
-    /* Hiệu ứng Glassmorphism */
-    .glass {
-      background: rgba(17, 25, 40, 0.55);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .glass-light {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    /* Đĩa nhạc xoay */
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .spin-disc {
-      animation: spinSlow 14s linear infinite;
-    }
-    .spin-paused {
-      animation-play-state: paused;
-    }
-
-    /* Sóng nhạc động */
-    .wave-bar {
-      width: 3px;
-      border-radius: 999px;
-      background: linear-gradient(to top, #38bdf8, #a78bfa);
-      height: 6px;
-      transition: height 0.2s ease;
-    }
-    .playing .wave-bar {
-      animation: bounceBar 1s ease-in-out infinite;
-    }
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; min-height: 100vh; color: #fff; overflow-x: hidden; background-color: #0b0f19; }
+    #bg-layer { position: fixed; inset: -20px; background-size: cover; background-position: center; transition: background-image 0.4s ease, filter 0.2s ease; z-index: -2; pointer-events: none; }
+    #bg-overlay { position: fixed; inset: 0; background: rgba(8, 12, 24, 0.55); z-index: -1; pointer-events: none; }
+    .glass { background: rgba(17, 25, 40, 0.65); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(255, 255, 255, 0.12); }
+    .glass-light { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spin-disc { animation: spinSlow 14s linear infinite; }
+    .spin-paused { animation-play-state: paused; }
+    .wave-bar { width: 3px; border-radius: 999px; background: linear-gradient(to top, #38bdf8, #a78bfa); height: 6px; }
+    .playing .wave-bar { animation: bounceBar 1s ease-in-out infinite; }
     .playing .wave-bar:nth-child(2) { animation-delay: 0.15s; }
     .playing .wave-bar:nth-child(3) { animation-delay: 0.3s; }
     .playing .wave-bar:nth-child(4) { animation-delay: 0.45s; }
     .playing .wave-bar:nth-child(5) { animation-delay: 0.6s; }
-
-    @keyframes bounceBar {
-      0%, 100% { height: 6px; }
-      50% { height: 24px; }
-    }
-
-    /* Tùy chỉnh thanh trượt */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      background: rgba(255, 255, 255, 0.2);
-      height: 5px;
-      border-radius: 999px;
-      outline: none;
-      cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
-      cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.2);
-    }
-
-    /* Scrollbar đẹp */
-    ::-webkit-scrollbar {
-      width: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.35);
-    }
+    @keyframes bounceBar { 0%, 100% { height: 6px; } 50% { height: 24px; } }
+    input[type="range"] { -webkit-appearance: none; appearance: none; background: rgba(255,255,255,0.2); height: 5px; border-radius: 999px; outline: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; cursor: pointer; }
   </style>
 </head>
 <body class="pb-28">
-  <!-- Nền tùy chỉnh -->
   <div id="bg-layer"></div>
   <div id="bg-overlay"></div>
 
-  <!-- Header -->
   <header class="sticky top-0 z-30 glass border-x-0 border-t-0">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-violet-500 flex items-center justify-center shadow-lg shadow-sky-500/25">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-violet-500 flex items-center justify-center">
           <i class="fa-solid fa-wave-square text-white text-sm"></i>
         </div>
-        <span class="font-bold text-lg tracking-tight bg-gradient-to-r from-white to-sky-200 bg-clip-text text-transparent">
-          SoundWave
-        </span>
+        <span class="font-bold text-base sm:text-lg">SoundWave</span>
       </div>
 
-      <!-- Thanh tìm kiếm -->
       <form id="search-form" class="flex-1 max-w-xl relative">
-        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 text-sm"></i>
-        <input
-          id="search-input"
-          type="text"
-          placeholder="Tìm bài hát, ca sĩ, album..."
-          class="w-full pl-11 pr-24 py-2.5 rounded-full glass-light text-sm text-white placeholder-slate-300/70 focus:outline-none focus:ring-2 focus:ring-sky-400/60 transition"
-        />
-        <button
-          type="submit"
-          class="absolute right-1.5 top-1/2 -translate-y-1/2 px-4 py-1.5 rounded-full bg-gradient-to-r from-sky-500 to-violet-500 hover:from-sky-400 hover:to-violet-400 text-xs font-semibold transition cursor-pointer"
-        >
-          Tìm kiếm
-        </button>
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300 text-xs"></i>
+        <input id="search-input" type="text" placeholder="Tìm bài hát, ca sĩ..." class="w-full pl-9 pr-20 py-2 rounded-full glass-light text-sm text-white placeholder-slate-300/70 focus:outline-none focus:ring-2 focus:ring-sky-400/60" />
+        <button type="submit" class="absolute right-1 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-full bg-gradient-to-r from-sky-500 to-violet-500 text-xs font-semibold cursor-pointer">Tìm</button>
       </form>
 
-      <!-- Cụm nút bên phải -->
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Nút đổi ảnh nền -->
-        <button
-          id="open-bg-modal"
-          class="flex items-center gap-2 px-3 py-2 rounded-full glass-light hover:bg-white/15 text-xs sm:text-sm font-medium transition cursor-pointer"
-          title="Đổi ảnh nền"
-        >
+      <div class="flex items-center gap-1.5 shrink-0 relative">
+        <button id="open-bg-modal" type="button" class="px-3 py-2 rounded-full glass-light hover:bg-white/15 text-xs cursor-pointer" title="Đổi nền">
           <i class="fa-solid fa-image text-sky-300"></i>
-          <span class="hidden md:inline">Đổi nền</span>
         </button>
 
-        <!-- Nút Đăng nhập / Thông tin người dùng -->
-        <div class="relative">
-          <button
-            id="open-login-btn"
-            class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white text-slate-900 hover:bg-slate-100 text-xs sm:text-sm font-semibold shadow-md transition cursor-pointer"
-          >
-            <i class="fa-brands fa-google text-rose-500"></i>
-            <span class="hidden sm:inline">Đăng nhập</span>
-          </button>
+        <button id="open-login-btn" type="button" class="px-3 py-2 rounded-full bg-white text-slate-900 text-xs font-semibold cursor-pointer">
+          <i class="fa-brands fa-google text-rose-500"></i>
+        </button>
 
-          <!-- Hiển thị khi đã đăng nhập -->
-          <button
-            id="user-menu-btn"
-            class="hidden items-center gap-2 pl-1 pr-3 py-1 rounded-full glass-light hover:bg-white/15 transition cursor-pointer"
-          >
-            <img id="user-avatar" src="" alt="avatar" class="w-7 h-7 rounded-full object-cover border border-white/30" />
-            <span id="user-name" class="text-xs sm:text-sm font-medium max-w-[100px] truncate hidden sm:inline"></span>
-            <i class="fa-solid fa-chevron-down text-[10px] text-slate-300"></i>
-          </button>
+        <button id="user-menu-btn" type="button" class="hidden items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full glass-light text-xs cursor-pointer">
+          <img id="user-avatar" src="" alt="avatar" class="w-6 h-6 rounded-full object-cover" />
+          <span id="user-name" class="max-w-[80px] truncate hidden sm:inline"></span>
+        </button>
 
-          <!-- Menu thả xuống của tài khoản -->
-          <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-56 glass rounded-2xl p-3 shadow-2xl border border-white/15 z-50">
-            <div class="pb-2.5 mb-2.5 border-b border-white/10">
-              <p id="dropdown-name" class="text-sm font-semibold truncate"></p>
-              <p id="dropdown-email" class="text-xs text-slate-300 truncate"></p>
-            </div>
-            <button
-              id="logout-btn"
-              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-500/15 transition cursor-pointer"
-            >
-              <i class="fa-solid fa-right-from-bracket"></i>
-              Đăng xuất
-            </button>
-          </div>
+        <div id="user-dropdown" class="hidden absolute right-0 top-12 w-52 glass rounded-2xl p-3 shadow-2xl z-50">
+          <p id="dropdown-name" class="text-sm font-semibold truncate"></p>
+          <p id="dropdown-email" class="text-xs text-slate-300 truncate mb-2"></p>
+          <button id="logout-btn" type="button" class="w-full text-left px-3 py-2 rounded-xl text-xs text-rose-300 hover:bg-rose-500/15 cursor-pointer">
+            <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Đăng xuất
+          </button>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Nội dung chính -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <!-- Cột trái: Đang phát -->
+  <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
     <section class="lg:col-span-4">
-      <div class="glass rounded-3xl p-6 sticky top-24 flex flex-col items-center text-center shadow-2xl">
+      <div class="glass rounded-3xl p-6 flex flex-col items-center text-center">
         <div class="relative mb-5">
-          <div id="disc-wrapper" class="w-48 h-48 sm:w-56 sm:h-56 rounded-full p-2 bg-gradient-to-tr from-sky-400/40 via-violet-500/30 to-pink-400/40 shadow-2xl spin-disc spin-paused">
-            <img
-              id="now-cover"
-              src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?auto=format&fit=crop&w=600&q=80"
-              alt="Album Cover"
-              class="w-full h-full object-cover rounded-full"
-            />
+          <div id="disc-wrapper" class="w-48 h-48 rounded-full p-2 bg-gradient-to-tr from-sky-400/40 via-violet-500/30 to-pink-400/40 spin-disc spin-paused">
+            <img id="now-cover" src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?auto=format&fit=crop&w=600&q=80" alt="cover" class="w-full h-full object-cover rounded-full" />
           </div>
-          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-900/90 border-2 border-white/20"></div>
+          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-slate-900 border-2 border-white/20"></div>
         </div>
-
         <h2 id="now-title" class="text-xl font-bold line-clamp-1">Chưa chọn bài hát</h2>
-        <p id="now-artist" class="text-sm text-slate-300 mt-1 line-clamp-1">Hãy tìm và chọn một bản nhạc</p>
-
-        <!-- Sóng nhạc -->
+        <p id="now-artist" class="text-sm text-slate-300 mt-1">Hãy tìm hoặc bấm gợi ý</p>
         <div id="visualizer" class="flex items-end justify-center gap-1.5 h-8 mt-4">
-          <div class="wave-bar"></div>
-          <div class="wave-bar"></div>
-          <div class="wave-bar"></div>
-          <div class="wave-bar"></div>
-          <div class="wave-bar"></div>
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
         </div>
-
-        <p id="now-album" class="text-xs text-slate-400 mt-3 line-clamp-1"></p>
-
-        <!-- Nút gợi ý nhanh -->
-        <div class="w-full mt-6 pt-5 border-t border-white/10">
-          <p class="text-xs uppercase tracking-wider text-slate-400 mb-3 font-medium">Gợi ý tìm kiếm nhanh</p>
+        <div class="w-full mt-6 pt-4 border-t border-white/10">
+          <p class="text-xs uppercase text-slate-400 mb-3">Gợi ý tìm kiếm nhanh</p>
           <div class="flex flex-wrap justify-center gap-2">
-            <button class="quick-tag px-3 py-1.5 rounded-full text-xs glass-light hover:bg-white/20 transition cursor-pointer">Sơn Tùng M-TP</button>
-            <button class="quick-tag px-3 py-1.5 rounded-full text-xs glass-light hover:bg-white/20 transition cursor-pointer">HIEUTHUHAI</button>
-            <button class="quick-tag px-3 py-1.5 rounded-full text-xs glass-light hover:bg-white/20 transition cursor-pointer">Đen Vâu</button>
-            <button class="quick-tag px-3 py-1.5 rounded-full text-xs glass-light hover:bg-white/20 transition cursor-pointer">Lo-fi Chill</button>
-            <button class="quick-tag px-3 py-1.5 rounded-full text-xs glass-light hover:bg-white/20 transition cursor-pointer">Vũ.</button>
+            <button type="button" class="quick-tag px-3 py-1.5 rounded-full text-xs glass-light hover:bg-white/20 cursor-pointer">Sơn Tùng M-TP</button>
+            <button type="button" class="quick-tag px-3 py-1.5 rounded-full text-xs glass-light hover:bg-white/20 cursor-pointer">HIEUTHUHAI</button>
+            <button type="button" class="quick-tag px-3 py-1.5 rounded-full text-xs glass-light hover:bg-white/20 cursor-pointer">Đen Vâu</button>
+            <button type="button" class="quick-tag px-3 py-1.5 rounded-full text-xs glass-light hover:bg-white/20 cursor-pointer">Lo-fi Chill</button>
+            <button type="button" class="quick-tag px-3 py-1.5 rounded-full text-xs glass-light hover:bg-white/20 cursor-pointer">Vũ.</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Cột phải: Danh sách bài hát -->
     <section class="lg:col-span-8">
-      <div class="glass rounded-3xl p-5 sm:p-6 shadow-2xl min-h-[520px] flex flex-col">
+      <div class="glass rounded-3xl p-5 min-h-[380px]">
         <div class="flex items-center justify-between mb-4">
-          <h3 id="results-title" class="text-lg font-semibold flex items-center gap-2">
-            <i class="fa-solid fa-music text-sky-400"></i>
-            Khám phá nhạc
-          </h3>
+          <h3 id="results-title" class="text-lg font-semibold"><i class="fa-solid fa-music text-sky-400 mr-2"></i>Khám phá nhạc</h3>
           <span id="results-count" class="text-xs text-slate-300 glass-light px-3 py-1 rounded-full">0 bài hát</span>
         </div>
-
-        <div id="status-box" class="hidden py-16 text-center text-slate-300">
-          <i class="fa-solid fa-spinner fa-spin text-3xl text-sky-400 mb-3"></i>
-          <p class="text-sm">Đang tìm kiếm bản nhạc...</p>
-        </div>
-
-        <div id="track-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto pr-1"></div>
+        <div id="status-box" class="hidden py-12 text-center text-slate-300 text-sm"></div>
+        <div id="track-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
     </section>
   </main>
 
-  <!-- Thanh trình phát dưới cùng -->
   <footer class="fixed bottom-0 inset-x-0 z-40 glass border-x-0 border-b-0">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 grid grid-cols-12 items-center gap-3">
-      <div class="col-span-4 sm:col-span-3 flex items-center gap-3 min-w-0">
-        <img
-          id="bar-cover"
-          src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?auto=format&fit=crop&w=200&q=80"
-          alt="cover"
-          class="w-12 h-12 rounded-xl object-cover shrink-0 shadow-md"
-        />
+    <div class="max-w-7xl mx-auto px-4 py-3 grid grid-cols-12 items-center gap-3">
+      <div class="col-span-3 flex items-center gap-2.5 min-w-0">
+        <img id="bar-cover" src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?auto=format&fit=crop&w=200&q=80" alt="cover" class="w-11 h-11 rounded-xl object-cover shrink-0" />
         <div class="min-w-0 hidden sm:block">
           <p id="bar-title" class="text-sm font-semibold truncate">Chưa phát nhạc</p>
-          <p id="bar-artist" class="text-xs text-slate-300 truncate">SoundWave Player</p>
+          <p id="bar-artist" class="text-xs text-slate-300 truncate">SoundWave</p>
         </div>
       </div>
-
-      <div class="col-span-8 sm:col-span-6 flex flex-col items-center gap-1.5">
+      <div class="col-span-9 sm:col-span-6 flex flex-col items-center gap-1">
         <div class="flex items-center gap-5">
-          <button id="prev-btn" class="text-slate-300 hover:text-white transition cursor-pointer" title="Bài trước">
-            <i class="fa-solid fa-backward-step text-lg"></i>
-          </button>
-          <button
-            id="play-btn"
-            class="w-10 h-10 rounded-full bg-white text-slate-900 hover:scale-105 flex items-center justify-center shadow-lg transition cursor-pointer"
-            title="Phát / Tạm dừng"
-          >
-            <i class="fa-solid fa-play ml-0.5"></i>
-          </button>
-          <button id="next-btn" class="text-slate-300 hover:text-white transition cursor-pointer" title="Bài tiếp theo">
-            <i class="fa-solid fa-forward-step text-lg"></i>
-          </button>
+          <button id="prev-btn" type="button" class="text-slate-300 hover:text-white cursor-pointer"><i class="fa-solid fa-backward-step text-lg"></i></button>
+          <button id="play-btn" type="button" class="w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-play ml-0.5"></i></button>
+          <button id="next-btn" type="button" class="text-slate-300 hover:text-white cursor-pointer"><i class="fa-solid fa-forward-step text-lg"></i></button>
         </div>
-
-        <div class="w-full flex items-center gap-2.5 text-[11px] text-slate-300">
+        <div class="w-full flex items-center gap-2 text-[11px] text-slate-300">
           <span id="current-time" class="w-9 text-right">0:00</span>
           <input id="progress-bar" type="range" min="0" max="100" value="0" class="flex-1" />
           <span id="total-time" class="w-9">0:00</span>
         </div>
       </div>
-
-      <div class="hidden sm:flex col-span-3 items-center justify-end gap-2.5">
-        <button id="mute-btn" class="text-slate-300 hover:text-white transition cursor-pointer">
-          <i class="fa-solid fa-volume-high"></i>
-        </button>
+      <div class="hidden sm:flex col-span-3 items-center justify-end gap-2">
+        <button id="mute-btn" type="button" class="text-slate-300 hover:text-white cursor-pointer"><i class="fa-solid fa-volume-high"></i></button>
         <input id="volume-bar" type="range" min="0" max="1" step="0.01" value="0.8" class="w-24" />
       </div>
     </div>
   </footer>
 
-  <!-- Modal Đăng nhập Google -->
-  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-    <div class="glass rounded-3xl w-full max-w-sm p-7 shadow-2xl relative text-center">
-      <button id="close-login-modal" class="w-8 h-8 rounded-full glass-light hover:bg-white/20 flex items-center justify-center absolute top-4 right-4 cursor-pointer">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-
-      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-sky-400 to-violet-500 flex items-center justify-center shadow-lg">
-        <i class="fa-solid fa-wave-square text-white text-xl"></i>
-      </div>
-      <h3 class="text-xl font-bold mb-1">Chào mừng đến SoundWave</h3>
-      <p class="text-xs text-slate-300 mb-6">Đăng nhập bằng tài khoản Google để cá nhân hóa trải nghiệm nghe nhạc của bạn.</p>
-
-      <!-- Vùng hiển thị nút Google Sign-In chính thức -->
-      <div id="google-btn-container" class="flex justify-center mb-3 min-h-[44px]"></div>
-
-      <!-- Nút đăng nhập nhanh chế độ Demo (nếu chưa cấu hình Client ID) -->
-      <div id="demo-login-box" class="mt-3 pt-4 border-t border-white/10">
-        <button
-          id="demo-login-btn"
-          class="w-full py-2.5 px-4 rounded-full glass-light hover:bg-white/15 text-xs font-medium text-sky-300 transition cursor-pointer flex items-center justify-center gap-2"
-        >
-          <i class="fa-solid fa-user-check"></i>
-          Đăng nhập thử (Demo)
-        </button>
-        <p class="text-[11px] text-slate-400 mt-2">
-          Thay <code class="text-slate-200">GOOGLE_CLIENT_ID</code> trong mã nguồn để kích hoạt đăng nhập Google thật.
-        </p>
-      </div>
+  <!-- Modal Đăng nhập -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
+    <div class="glass rounded-3xl w-full max-w-sm p-6 relative text-center">
+      <button id="close-login-modal" type="button" class="w-8 h-8 rounded-full glass-light absolute top-4 right-4 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      <h3 class="text-xl font-bold mb-1">Đăng nhập SoundWave</h3>
+      <p class="text-xs text-slate-300 mb-5">Dùng tài khoản Google hoặc bản Demo.</p>
+      <div id="google-btn-container" class="flex justify-center mb-3 min-h-[40px]"></div>
+      <button id="demo-login-btn" type="button" class="w-full py-2.5 rounded-full glass-light hover:bg-white/15 text-xs font-medium text-sky-300 cursor-pointer">Đăng nhập thử (Demo)</button>
     </div>
   </div>
 
-  <!-- Modal tùy chỉnh ảnh nền -->
-  <div id="bg-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-    <div class="glass rounded-3xl w-full max-w-lg p-6 shadow-2xl relative">
-      <div class="flex items-center justify-between mb-5">
-        <h3 class="text-lg font-bold flex items-center gap-2">
-          <i class="fa-solid fa-palette text-sky-400"></i>
-          Tùy chỉnh ảnh nền
-        </h3>
-        <button id="close-bg-modal" class="w-8 h-8 rounded-full glass-light hover:bg-white/20 flex items-center justify-center cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+  <!-- Modal Đổi nền -->
+  <div id="bg-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
+    <div class="glass rounded-3xl w-full max-w-lg p-6 relative">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">Đổi ảnh nền</h3>
+        <button id="close-bg-modal" type="button" class="w-8 h-8 rounded-full glass-light cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
-
-      <p class="text-xs uppercase tracking-wider text-slate-300 mb-2.5 font-medium">Chọn từ bộ sưu tập</p>
-      <div id="preset-grid" class="grid grid-cols-3 gap-2.5 mb-5"></div>
-
-      <p class="text-xs uppercase tracking-wider text-slate-300 mb-2 font-medium">Hoặc dán đường dẫn ảnh (URL)</p>
-      <div class="flex gap-2 mb-4">
-        <input
-          id="bg-url-input"
-          type="text"
-          placeholder="https://example.com/wallpaper.jpg"
-          class="flex-1 px-3.5 py-2 rounded-xl glass-light text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400/60"
-        />
-        <button id="apply-url-btn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-sm font-medium transition cursor-pointer">
-          Áp dụng
-        </button>
+      <div id="preset-grid" class="grid grid-cols-3 gap-2.5 mb-4"></div>
+      <div class="flex gap-2 mb-3">
+        <input id="bg-url-input" type="text" placeholder="Dán link ảnh..." class="flex-1 px-3 py-2 rounded-xl glass-light text-sm text-white" />
+        <button id="apply-url-btn" type="button" class="px-4 py-2 rounded-xl bg-sky-500 text-sm font-medium cursor-pointer">Áp dụng</button>
       </div>
-
-      <label class="flex items-center justify-center gap-2 w-full py-2.5 mb-5 rounded-xl border border-dashed border-white/30 hover:border-sky-400 hover:bg-white/5 text-sm cursor-pointer transition">
-        <i class="fa-solid fa-cloud-arrow-up text-sky-400"></i>
-        <span>Tải ảnh từ thiết bị của bạn</span>
+      <label class="flex items-center justify-center gap-2 w-full py-2.5 mb-4 rounded-xl border border-dashed border-white/30 text-sm cursor-pointer">
+        <i class="fa-solid fa-cloud-arrow-up text-sky-400"></i> Tải ảnh từ máy
         <input id="bg-file-input" type="file" accept="image/*" class="hidden" />
       </label>
-
-      <div class="space-y-3 pt-3 border-t border-white/10">
-        <div>
-          <div class="flex justify-between text-xs text-slate-300 mb-1">
-            <span>Độ mờ nền (Blur)</span>
-            <span id="blur-val">4px</span>
-          </div>
-          <input id="blur-slider" type="range" min="0" max="24" value="4" class="w-full" />
-        </div>
-        <div>
-          <div class="flex justify-between text-xs text-slate-300 mb-1">
-            <span>Độ tối lớp phủ</span>
-            <span id="dim-val">55%</span>
-          </div>
-          <input id="dim-slider" type="range" min="15" max="85" value="55" class="w-full" />
-        </div>
+      <div class="space-y-2">
+        <div class="flex justify-between text-xs text-slate-300"><span>Độ mờ</span><span id="blur-val">4px</span></div>
+        <input id="blur-slider" type="range" min="0" max="24" value="4" class="w-full" />
+        <div class="flex justify-between text-xs text-slate-300"><span>Độ tối</span><span id="dim-val">55%</span></div>
+        <input id="dim-slider" type="range" min="15" max="85" value="55" class="w-full" />
       </div>
     </div>
   </div>
 
-  <!-- Audio element -->
-  <audio id="audio-player"></audio>
+  <audio id="audio-player" preload="none"></audio>
 
   <script>
-    // ===== CẤU HÌNH GOOGLE CLIENT ID =====
-    // Thay bằng OAuth 2.0 Client ID thật của bạn từ Google Cloud Console
     const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
-
-    // ===== CẤU HÌNH ẢNH NỀN MẶC ĐỊNH =====
+    const FALLBACK_TRACKS = [
+      {
+        trackName: "SoundHelix Song 1 (Demo)",
+        artistName: "SoundHelix",
+        collectionName: "Demo Pack",
+        artworkUrl100: "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?auto=format&fit=crop&w=400&q=80",
+        previewUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+      },
+      {
+        trackName: "SoundHelix Song 2 (Demo)",
+        artistName: "SoundHelix",
+        collectionName: "Demo Pack",
+        artworkUrl100: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80",
+        previewUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+      }
+    ];
     const PRESET_BGS = [
-      { name: "Neon City", type: "image", value: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1600&q=80" },
-      { name: "Galaxy Night", type: "image", value: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1600&q=80" },
-      { name: "Sunset Ocean", type: "image", value: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80" },
-      { name: "Misty Forest", type: "image", value: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1600&q=80" },
-      { name: "Aurora Gradient", type: "gradient", value: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 40%, #6d28d9 75%, #be185d 100%)" },
-      { name: "Midnight Teal", type: "gradient", value: "linear-gradient(135deg, #090d16 0%, #0f4c5c 50%, #1b263b 100%)" }
+      { name: "Neon", type: "image", value: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1600&q=80" },
+      { name: "Galaxy", type: "image", value: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1600&q=80" },
+      { name: "Aurora", type: "gradient", value: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #6d28d9 100%)" }
     ];
 
-    // ===== DOM ELEMENTS =====
-    const bgLayer = document.getElementById("bg-layer");
-    const bgOverlay = document.getElementById("bg-overlay");
-    const searchForm = document.getElementById("search-form");
-    const searchInput = document.getElementById("search-input");
+    const audio = document.getElementById("audio-player");
     const trackList = document.getElementById("track-list");
+    const statusBox = document.getElementById("status-box");
     const resultsTitle = document.getElementById("results-title");
     const resultsCount = document.getElementById("results-count");
-    const statusBox = document.getElementById("status-box");
+    let tracks = [];
+    let currentIndex = -1;
 
-    const audio = document.getElementById("audio-player");
-    const playBtn = document.getElementById("play-btn");
-    const prevBtn = document.getElementById("prev-btn");
-    const nextBtn = document.getElementById("next-btn");
-    const progressBar = document.getElementById("progress-bar");
-    const currentTimeEl = document.getElementById("current-time");
-    const totalTimeEl = document.getElementBy
+    function applyBackground(bg) {
+      document.getElementById("bg-layer").style.backgroundImage = bg.type === "gradient" ? bg.value : `url("${bg.value}")`;
+      try { localStorage.setItem("soundwave_bg", JSON.stringify(bg)); } catch {}
+    }
+
+    function applyEffects(blur, dim) {
+      document.getElementById("bg-layer").style.filter = `blur(${blur}px)`;
+      document.getElementById("bg-overlay").style.background = `rgba(8, 12, 24, ${dim / 100})`;
+      document.getElementById("blur-val").textContent = `${blur}px`;
+      document.getElementById("dim-val").textContent = `${dim}%`;
+    }
+
+    function initBackground() {
+      const grid = document.getElementById("preset-grid");
+      grid.innerHTML = PRESET_BGS.map((bg, i) => `
+        <button type="button" data-i="${i}" class="preset-btn h-16 rounded-xl border border-white/20 overflow-hidden relative cursor-pointer" style="background:${bg.type === 'gradient' ? bg.value : `url('${bg.value}') center/cover`}">
+          <span class="absolute inset-x-0 bottom-0 bg-black/60 text-[10px] py-0.5">${bg.name}</span>
+        </button>`).join("");
+      grid.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => applyBackground(PRESET_BGS[Number(b.dataset.i)])));
+      try {
+        const saved = JSON.parse(localStorage.getItem("soundwave_bg") || "null");
+        applyBackground(saved || PRESET_BGS[0]);
+      } catch { applyBackground(PRESET_BGS[0]); }
+      applyEffects(4, 55);
+    }
+
+    async function searchMusic(query) {
+      const q = (query || "").trim();
+      if (!q) return;
+      resultsTitle.innerHTML = `<i class="fa-solid fa-music text-sky-400 mr-2"></i>Kết quả: "${q}"`;
+      trackList.innerHTML = "";
+      statusBox.classList.remove("hidden");
+      statusBox.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-2xl text-sky-400 mb-2"></i><p>Đang tải nhạc...</p>`;
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7000);
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=20`, { signal: controller.signal });
+        clearTimeout(timer);
+        const data = await res.json();
+        tracks = (data.results || []).filter(t => t.previewUrl);
+        if (!tracks.length) tracks = FALLBACK_TRACKS;
+      } catch {
+        tracks = FALLBACK_TRACKS;
+      }
+
+      statusBox.classList.add("hidden");
+      resultsCount.textContent = `${tracks.length} bài hát`;
+      renderTracks();
+    }
+
+    function renderTracks() {
+      trackList.innerHTML = tracks.map((t, i) => {
+        const active = i === currentIndex;
+        return `
+          <div data-i="${i}" class="track-card flex items-center gap-3 p-2.5 rounded-2xl cursor-pointer border ${active ? "bg-sky-500/25 border-sky-400/50" : "bg-white/5 border-white/10 hover:bg-white/15"}">
+            <img src="${t.artworkUrl100}" alt="" class="w-12 h-12 rounded-xl object-cover shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold truncate ${active ? "text-sky-300" : ""}">${t.trackName}</p>
+              <p class="text-xs text-slate-300 truncate">${t.artistName}</p>
+            </div>
+          </div>`;
+      }).join("");
+      trackList.querySelectorAll(".track-card").forEach(el => el.addEventListener("click", () => {
+        const i = Number(el.dataset.i);
+        if (i === currentIndex) togglePlay(); else playTrack(i);
+      }));
+    }
+
+    function playTrack(i) {
+      if (i < 0 || i >= tracks.length) return;
+      currentIndex = i;
+      const t = tracks[i];
+      audio.src = t.previewUrl;
+      audio.play().catch(() => {});
+      document.getElementById("now-cover").src = t.artworkUrl100;
+      document.getElementById("bar-cover").src = t.artworkUrl100;
+      document.getElementById("now-title").textContent = t.trackName;
+      document.getElementById("bar-title").textContent = t.trackName;
+      document.getElementById("now-artist").textContent = t.artistName;
+      document.getElementById("bar-artist").textContent = t.artistName;
+      setPlayingUI(true);
+      renderTracks();
+    }
+
+    function togglePlay() {
+      if (!audio.src && tracks.length) return playTrack(0);
+      if (audio.paused) { audio.play().catch(() => {}); setPlayingUI(true); }
+      else { audio.pause(); setPlayingUI(false); }
+      renderTracks();
+    }
+
+    function setPlayingUI(playing) {
+      document.getElementById("play-btn").innerHTML = playing ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play ml-0.5"></i>';
+      document.getElementById("disc-wrapper").classList.toggle("spin-paused", !playing);
+      document.getElementById("visualizer").classList.toggle("playing", playing);
+    }
+
+    // Modals & Auth
+    const bgModal = document.getElementById("bg-modal");
+    const loginModal = document.getElementById("login-modal");
+    document.getElementById("open-bg-modal").addEventListener("click", () => { bgModal.classList.remove("hidden"); bgModal.classList.add("flex"); });
+    document.getElementById("close-bg-modal").addEventListener("click", () => { bgModal.classList.add("hidden"); bgModal.classList.remove("flex"); });
+    document.getElementById("open-login-btn").addEventListener("click", () => {
+      loginModal.classList.remove("hidden"); loginModal.classList.add("flex");
+      try {
+        if (window.google?.accounts?.id && !GOOGLE_CLIENT_ID.startsWith("YOUR_GOOGLE_CLIENT_ID")) {
+          google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: () => {} });
+          google.accounts.id.renderButton(document.getElementById("google-btn-container"), { theme: "outline", size: "large" });
+        } else {
+          document.getElementById("google-btn-container").innerHTML = '<span class="text-xs text-am
